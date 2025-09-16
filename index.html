@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Youth Decision Making Game</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            min-height: 100vh;
+            font-family: 'Inter', sans-serif;
+        }
+        .team-box {
+            transition: all 0.3s ease;
+            background: white !important;
+            color: #1e293b !important;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        .team-box.active {
+            transform: scale(1.02);
+            box-shadow: 0 10px 15px -3px rgba(59, 130, 246, 0.3);
+            background: #3b82f6 !important;
+            color: white !important;
+            border-color: #3b82f6;
+        }
+        .team-box h3 {
+            color: inherit !important;
+        }
+        .team-box .text-score {
+            color: #10b981 !important;
+            font-weight: 600;
+        }
+        .team-box.active .text-score {
+            color: #ffffff !important;
+        }
+        .scenario-box {
+            min-height: 300px;
+            background: white !important;
+            border: 2px solid #e2e8f0;
+            border-radius: 16px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+        .score-btn {
+            transition: all 0.2s ease;
+            border-radius: 8px;
+        }
+        .score-btn:hover {
+            transform: translateY(-1px);
+        }
+        .primary-bg {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        }
+        .success-bg {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+        .danger-bg {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        }
+        .warning-bg {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        }
+        .white-bg {
+            background: white;
+            color: #1e293b;
+            border: 2px solid #e2e8f0;
+        }
+        .gray-bg {
+            background: #f1f5f9;
+            color: #475569;
+        }
+        
+        /* Modern card styling */
+        .modern-card {
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        /* Glassmorphism effect */
+        .glass {
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+        
+        /* Modern button styles */
+        .btn-modern {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-modern:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+        
+        .btn-modern:hover:before {
+            left: 100%;
+        }
+    </style>
+</head>
+<body class="p-6 lg:p-8">
+    <!-- Home Screen -->
+    <div id="home-screen" class="max-w-4xl mx-auto">
+        <div class="text-center mb-12">
+            <h1 class="text-6xl lg:text-7xl font-extrabold mb-6 bg-gradient-to-r from-slate-800 to-slate-600 bg-clip-text text-transparent">
+                Youth Decision Making
+            </h1>
+            <p class="text-xl lg:text-2xl text-slate-600 font-medium">Select difficulty level to begin your journey</p>
+        </div>
+
+        <!-- Team Setup -->
+        <div class="white-bg rounded-2xl p-8 mb-8 shadow-lg">
+            <h2 class="text-3xl font-bold mb-6 text-slate-800">Team Setup</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <input type="text" id="team1-name" placeholder="Team 1 Name" class="p-4 rounded-xl font-medium border-2 border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition-all" style="background: #ffffff; color: #1e293b;">
+                <input type="text" id="team2-name" placeholder="Team 2 Name" class="p-4 rounded-xl font-medium border-2 border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition-all" style="background: #ffffff; color: #1e293b;">
+                <input type="text" id="team3-name" placeholder="Team 3 Name (Optional)" class="p-4 rounded-xl font-medium border-2 border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition-all" style="background: #ffffff; color: #1e293b;">
+                <input type="text" id="team4-name" placeholder="Team 4 Name (Optional)" class="p-4 rounded-xl font-medium border-2 border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition-all" style="background: #ffffff; color: #1e293b;">
+            </div>
+        </div>
+
+        <!-- Difficulty Selection -->
+        <div class="white-bg rounded-2xl p-8 shadow-lg">
+            <h2 class="text-3xl font-bold mb-8 text-slate-800">Select Difficulty Level</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <button onclick="startGame(1, 2)" class="level-btn btn-modern p-6 rounded-xl font-semibold transition-all hover:scale-105 hover:shadow-lg" style="background: #10b981; color: white;">
+                    <div class="text-xl font-bold">Levels 1-2</div>
+                    <div class="text-sm opacity-90 mt-1">Beginner</div>
+                </button>
+                <button onclick="startGame(3, 4)" class="level-btn btn-modern p-6 rounded-xl font-semibold transition-all hover:scale-105 hover:shadow-lg" style="background: #3b82f6; color: white;">
+                    <div class="text-xl font-bold">Levels 3-4</div>
+                    <div class="text-sm opacity-90 mt-1">Intermediate</div>
+                </button>
+                <button onclick="startGame(5, 6)" class="level-btn btn-modern p-6 rounded-xl font-semibold transition-all hover:scale-105 hover:shadow-lg" style="background: #f59e0b; color: white;">
+                    <div class="text-xl font-bold">Levels 5-6</div>
+                    <div class="text-sm opacity-90 mt-1">Advanced</div>
+                </button>
+                <button onclick="startGame(7, 8)" class="level-btn btn-modern p-6 rounded-xl font-semibold transition-all hover:scale-105 hover:shadow-lg" style="background: #ef4444; color: white;">
+                    <div class="text-xl font-bold">Levels 7-8</div>
+                    <div class="text-sm opacity-90 mt-1">Expert</div>
+                </button>
+                <button onclick="startGame(9, 10)" class="level-btn btn-modern p-6 rounded-xl font-semibold transition-all hover:scale-105 hover:shadow-lg" style="background: #7c3aed; color: white;">
+                    <div class="text-xl font-bold">Levels 9-10</div>
+                    <div class="text-sm opacity-90 mt-1">Master</div>
+                </button>
+                <button onclick="startGame(1, 10)" class="level-btn btn-modern p-6 rounded-xl font-semibold transition-all hover:scale-105 hover:shadow-lg" style="background: #1e293b; color: white;">
+                    <div class="text-xl font-bold">All Levels</div>
+                    <div class="text-sm opacity-90 mt-1">Mixed</div>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Game Screen -->
+    <div id="game-screen" class="hidden max-w-6xl mx-auto">
+        <!-- Header with Navigation -->
+        <div class="flex justify-between items-center mb-8">
+            <button onclick="goHome()" class="btn-modern px-6 py-3 rounded-xl transition-all font-semibold hover:scale-105 shadow-md hover:shadow-lg" style="background: #3b82f6; color: white;">
+                <i class="fas fa-home mr-2"></i>Home
+            </button>
+            <h1 class="text-4xl font-bold text-slate-800">Youth Decision Making</h1>
+            <div>
+                <span id="current-level" class="px-4 py-2 rounded-xl font-semibold bg-white text-slate-800 border-2 border-slate-200 shadow-sm"></span>
+            </div>
+        </div>
+
+        <!-- Team Boxes -->
+        <div id="team-boxes" class="grid grid-cols-2 md:grid-cols-4 gap-6 mb-8">
+            <!-- Team boxes will be generated here -->
+        </div>
+
+        <!-- Scenario Box -->
+        <div class="scenario-box p-8 mb-8 shadow-lg">
+            <div class="flex justify-between items-start mb-6">
+                <h2 class="text-3xl font-bold text-slate-800">Current Scenario</h2>
+                <button onclick="redrawScenario()" class="btn-modern px-5 py-3 rounded-xl transition-all font-semibold hover:scale-105 shadow-md hover:shadow-lg" style="background: #ef4444; color: white;">
+                    <i class="fas fa-sync-alt mr-2"></i>Redraw
+                </button>
+            </div>
+            
+            <div class="rounded-2xl p-6 mb-6 bg-gradient-to-br from-slate-50 to-slate-100 border border-slate-200 shadow-inner">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 id="scenario-title" class="text-2xl font-bold text-slate-800"></h3>
+                    <span id="scenario-category" class="px-4 py-2 rounded-full text-sm font-semibold bg-blue-500 text-white shadow-sm"></span>
+                </div>
+                <p id="scenario-text" class="text-lg leading-relaxed text-slate-700 mb-4"></p>
+                <div>
+                    <span id="scenario-level" class="px-4 py-2 rounded-full text-sm font-semibold bg-slate-800 text-white shadow-sm"></span>
+                </div>
+            </div>
+
+            <div class="text-center bg-gradient-to-r from-blue-50 to-indigo-50 rounded-2xl p-6">
+                <p class="mb-2 font-semibold text-slate-600 text-lg">Current Turn:</p>
+                <p id="current-team" class="text-3xl font-bold text-blue-600"></p>
+            </div>
+        </div>
+
+        <!-- Scoring Section -->
+        <div class="white-bg rounded-2xl p-8 shadow-lg">
+            <h2 class="text-3xl font-bold mb-8 text-center text-slate-800">Judge Scoring</h2>
+            <div class="flex justify-center gap-6 flex-wrap mb-8">
+                <button onclick="awardPoints(-10)" class="score-btn btn-modern px-8 py-6 rounded-xl font-bold text-xl transition-all hover:scale-105 shadow-md hover:shadow-lg" style="background: #ef4444; color: white;">
+                    <div>Poor</div>
+                    <div class="text-sm font-normal opacity-90 mt-1">-10 points</div>
+                </button>
+                <button onclick="awardPoints(10)" class="score-btn btn-modern px-8 py-6 rounded-xl font-bold text-xl transition-all hover:scale-105 shadow-md hover:shadow-lg" style="background: #f59e0b; color: white;">
+                    <div>Sufficient</div>
+                    <div class="text-sm font-normal opacity-90 mt-1">+10 points</div>
+                </button>
+                <button onclick="awardPoints(20)" class="score-btn btn-modern px-8 py-6 rounded-xl font-bold text-xl transition-all hover:scale-105 shadow-md hover:shadow-lg" style="background: #10b981; color: white;">
+                    <div>Excellent</div>
+                    <div class="text-sm font-normal opacity-90 mt-1">+20 points</div>
+                </button>
+            </div>
+            
+            <div class="text-center">
+                <button onclick="nextTurn()" class="btn-modern px-8 py-4 rounded-xl font-semibold text-lg transition-all hover:scale-105 shadow-md hover:shadow-lg" style="background: #3b82f6; color: white;">
+                    Next Team <i class="fas fa-arrow-right ml-2"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="scenarios.js"></script>
+    <script>
+        // Game State
+        let gameState = {
+            teams: [],
+            currentTeamIndex: 0,
+            minLevel: 1,
+            maxLevel: 10,
+            currentScenario: null,
+            usedScenarios: new Set()
+        };
+
+        // Start Game
+        function startGame(minLevel, maxLevel) {
+            // Get team names
+            const teamNames = [
+                document.getElementById('team1-name').value.trim(),
+                document.getElementById('team2-name').value.trim(),
+                document.getElementById('team3-name').value.trim(),
+                document.getElementById('team4-name').value.trim()
+            ].filter(name => name !== '');
+
+            if (teamNames.length < 2) {
+                alert('Please enter at least 2 team names');
+                return;
+            }
+
+            // Initialize game state
+            gameState.teams = teamNames.map(name => ({ name, score: 0 }));
+            gameState.currentTeamIndex = 0;
+            gameState.minLevel = minLevel;
+            gameState.maxLevel = maxLevel;
+            gameState.usedScenarios = new Set();
+
+            // Set level display
+            let levelText = '';
+            if (minLevel === 1 && maxLevel === 2) levelText = 'Levels 1-2 (Beginner)';
+            else if (minLevel === 3 && maxLevel === 4) levelText = 'Levels 3-4 (Intermediate)';
+            else if (minLevel === 5 && maxLevel === 6) levelText = 'Levels 5-6 (Advanced)';
+            else if (minLevel === 7 && maxLevel === 8) levelText = 'Levels 7-8 (Expert)';
+            else if (minLevel === 9 && maxLevel === 10) levelText = 'Levels 9-10 (Master)';
+            else levelText = 'All Levels (Mixed)';
+            
+            document.getElementById('current-level').textContent = levelText;
+
+            // Show game screen
+            document.getElementById('home-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+
+            // Initialize game
+            createTeamBoxes();
+            drawNewScenario();
+        }
+
+        // Create Team Boxes
+        function createTeamBoxes() {
+            const container = document.getElementById('team-boxes');
+            container.innerHTML = '';
+
+            gameState.teams.forEach((team, index) => {
+                const teamBox = document.createElement('div');
+                teamBox.className = `team-box bg-white bg-opacity-20 backdrop-blur-lg rounded-xl p-4 text-center ${index === gameState.currentTeamIndex ? 'active' : ''}`;
+                teamBox.innerHTML = `
+                    <h3 class="text-lg font-bold text-white mb-2">${team.name}</h3>
+                    <div class="text-3xl font-bold text-yellow-300">${team.score}</div>
+                    <div class="text-sm text-blue-100">points</div>
+                `;
+                container.appendChild(teamBox);
+            });
+
+            // Update current team display
+            document.getElementById('current-team').textContent = gameState.teams[gameState.currentTeamIndex].name;
+        }
+
+        // Draw New Scenario
+        function drawNewScenario() {
+            const availableScenarios = [];
+            
+            // Collect all scenarios within level range
+            Object.values(scenarios).flat().forEach(scenario => {
+                if (scenario.level >= gameState.minLevel && 
+                    scenario.level <= gameState.maxLevel &&
+                    !gameState.usedScenarios.has(`${scenario.category}-${scenario.title}`)) {
+                    availableScenarios.push(scenario);
+                }
+            });
+
+            if (availableScenarios.length === 0) {
+                alert('All scenarios have been used! Starting over...');
+                gameState.usedScenarios.clear();
+                drawNewScenario();
+                return;
+            }
+
+            // Pick random scenario
+            const randomIndex = Math.floor(Math.random() * availableScenarios.length);
+            gameState.currentScenario = availableScenarios[randomIndex];
+            
+            // Mark as used
+            gameState.usedScenarios.add(`${gameState.currentScenario.category}-${gameState.currentScenario.title}`);
+
+            // Display scenario
+            document.getElementById('scenario-title').textContent = gameState.currentScenario.title;
+            document.getElementById('scenario-category').textContent = gameState.currentScenario.category;
+            document.getElementById('scenario-text').textContent = gameState.currentScenario.text;
+            document.getElementById('scenario-level').textContent = `Level ${gameState.currentScenario.level}`;
+        }
+
+        // Redraw Scenario
+        function redrawScenario() {
+            // Remove current scenario from used list so it can be drawn again later
+            if (gameState.currentScenario) {
+                gameState.usedScenarios.delete(`${gameState.currentScenario.category}-${gameState.currentScenario.title}`);
+            }
+            drawNewScenario();
+        }
+
+        // Award Points
+        function awardPoints(points) {
+            gameState.teams[gameState.currentTeamIndex].score += points;
+            
+            // Prevent negative scores
+            if (gameState.teams[gameState.currentTeamIndex].score < 0) {
+                gameState.teams[gameState.currentTeamIndex].score = 0;
+            }
+            
+            createTeamBoxes();
+            
+            // Show feedback
+            const team = gameState.teams[gameState.currentTeamIndex];
+            const message = points > 0 ? 
+                `${team.name} earned ${points} points!` : 
+                `${team.name} lost ${Math.abs(points)} points.`;
+            
+            // Simple notification
+            const notification = document.createElement('div');
+            notification.className = 'fixed top-4 right-4 px-4 py-2 rounded-lg z-50 font-semibold';
+            notification.style.cssText = 'background: #d4af37; color: #1a1a1a; border: 2px solid #1a1a1a;';
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                document.body.removeChild(notification);
+            }, 2000);
+        }
+
+        // Next Turn
+        function nextTurn() {
+            gameState.currentTeamIndex = (gameState.currentTeamIndex + 1) % gameState.teams.length;
+            createTeamBoxes();
+            drawNewScenario();
+        }
+
+        // Go Home
+        function goHome() {
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('home-screen').classList.remove('hidden');
+            
+            // Reset form
+            document.getElementById('team1-name').value = '';
+            document.getElementById('team2-name').value = '';
+            document.getElementById('team3-name').value = '';
+            document.getElementById('team4-name').value = '';
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Decision Game loaded successfully!');
+        });
+    </script>
+</body>
+</html>

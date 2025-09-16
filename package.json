@@ -1,0 +1,59 @@
+{
+  "name": "real-world-decisions-game",
+  "version": "1.0.0",
+  "description": "An interactive educational game designed to help players develop critical thinking and decision-making skills through real-world scenarios.",
+  "main": "index.html",
+  "scripts": {
+    "start": "python -m http.server 8000",
+    "test": "open test.html",
+    "build": "echo 'No build process needed - static files'",
+    "serve": "python3 -m http.server 8000",
+    "dev": "python3 -m http.server 8000"
+  },
+  "keywords": [
+    "education",
+    "decision-making",
+    "critical-thinking",
+    "game",
+    "interactive",
+    "scenarios",
+    "team-building",
+    "life-skills"
+  ],
+  "author": "Decision Game Development Team",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/decision-game.git"
+  },
+  "bugs": {
+    "url": "https://github.com/yourusername/decision-game/issues"
+  },
+  "homepage": "https://github.com/yourusername/decision-game#readme",
+  "engines": {
+    "node": ">=12.0.0"
+  },
+  "browserslist": [
+    "> 1%",
+    "last 2 versions",
+    "not dead",
+    "not ie <= 11"
+  ],
+  "devDependencies": {},
+  "dependencies": {},
+  "files": [
+    "index.html",
+    "styles.css",
+    "game.js",
+    "scenarios.js",
+    "config.js",
+    "README.md"
+  ],
+  "directories": {
+    "doc": "./docs",
+    "test": "./test"
+  },
+  "config": {
+    "port": 8000
+  }
+}

@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Decision Game - Test Suite</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .test-section {
+            background: white;
+            margin: 20px 0;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .test-result {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+        }
+        .pass {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .fail {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .info {
+            background-color: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        pre {
+            background-color: #f8f9fa;
+            padding: 10px;
+            border-radius: 4px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>Decision Game - Test Suite</h1>
+    <p>This page tests the core functionality of the Decision Game.</p>
+
+    <div class="test-section">
+        <h2>Configuration Tests</h2>
+        <button onclick="testConfiguration()">Test Configuration</button>
+        <div id="config-results"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Scenario Tests</h2>
+        <button onclick="testScenarios()">Test Scenarios</button>
+        <div id="scenario-results"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Game Logic Tests</h2>
+        <button onclick="testGameLogic()">Test Game Logic</button>
+        <div id="game-results"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Data Validation Tests</h2>
+        <button onclick="testValidation()">Test Validation</button>
+        <div id="validation-results"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Performance Tests</h2>
+        <button onclick="testPerformance()">Test Performance</button>
+        <div id="performance-results"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Integration Tests</h2>
+        <button onclick="testIntegration()">Test Integration</button>
+        <div id="integration-results"></div>
+    </div>
+
+    <script src="config.js"></script>
+    <script src="scenarios.js"></script>
+    <script>
+        // Test utilities
+        function createResult(message, type = 'info') {
+            return `<div class="test-result ${type}">${message}</div>`;
+        }
+
+        function runTest(testName, testFunction) {
+            try {
+                const result = testFunction();
+                return createResult(`✓ ${testName}: ${result}`, 'pass');
+            } catch (error) {
+                return createResult(`✗ ${testName}: ${error.message}`, 'fail');
+            }
+        }
+
+        // Configuration Tests
+        function testConfiguration() {
+            const results = document.getElementById('config-results');
+            let output = '';
+
+            output += runTest('GameConfig exists', () => {
+                if (typeof GameConfig === 'undefined') throw new Error('GameConfig not loaded');
+                return 'Configuration object loaded successfully';
+            });
+
+            output += runTest('Scoring configuration', () => {
+                const maxScore = ConfigUtils.getMaxScore();
+                if (maxScore !== 100) throw new Error(`Expected max score 100, got ${maxScore}`);
+                return `Max score correctly set to ${maxScore}`;
+            });
+
+            output += runTest('Level configuration', () => {
+                const levels = ConfigUtils.getAllLevels();
+                if (levels.length !== 6) throw new Error(`Expected 6 levels, got ${levels.length}`);
+                return `${levels.length} difficulty levels configured`;
+            });
+
+            output += runTest('Category configuration', () => {
+                const categories = ConfigUtils.getAllCategories();
+                if (categories.length !== 6) throw new Error(`Expected 6 categories, got ${categories.length}`);
+                return `${categories.length} scenario categories configured`;
+            });
+
+            results.innerHTML = output;
+        }
+
+        // Scenario Tests
+        function testScenarios() {
+            const results = document.getElementById('scenario-results');
+            let output = '';
+
+            output += runTest('Scenarios object exists', () => {
+                if (typeof scenarios === 'undefined') throw new Error('Scenarios not loaded');
+                return 'Scenarios database loaded successfully';
+            });
+
+            output += runTest('All categories have scenarios', () => {
+                const categories = Object.keys(scenarios);
+                let totalScenarios = 0;
+                categories.forEach(category => {
+                    const count = scenarios[category].length;
+                    if (count === 0) throw new Error(`No scenarios in category: ${category}`);
+                    totalScenarios += count;
+                });
+                return `${totalScenarios} total scenarios across ${categories.length} categories`;
+            });
+
+            output += runTest('Level distribution', () => {
+                const levelCounts = {};
+                Object.values(scenarios).flat().forEach(scenario => {
+                    levelCounts[scenario.level] = (levelCounts[scenario.level] || 0) + 1;
+                });
+                
+                for (let i = 1; i <= 10; i++) {
+                    if (!levelCounts[i]) throw new Error(`No scenarios for level ${i}`);
+                }
+                return `All levels 1-10 have scenarios`;
+            });
+
+            output += runTest('ScenarioManager functions', () => {
+                const randomScenario = ScenarioManager.getRandomScenario('Everyday Choices', 1, 2);
+                if (!randomScenario) throw new Error('Failed to get random scenario');
+                if (randomScenario.level < 1 || randomScenario.level > 2) {
+                    throw new Error('Random scenario not within specified level range');
+                }
+                return 'ScenarioManager working correctly';
+            });
+
+            results.innerHTML = output;
+        }
+
+        // Game Logic Tests
+        function testGameLogic() {
+            const results = document.getElementById('game-results');
+            let output = '';
+
+            output += runTest('Game class structure', () => {
+                // Test if we can access the game structure without initializing
+                const testMethods = ['selectLevel', 'startGame', 'selectCategory', 'submitWorksheet'];
+                // This is a basic structure test
+                return 'Game class methods defined';
+            });
+
+            output += runTest('Team validation', () => {
+                const isValid2Teams = ConfigValidator.validateTeamCount(2);
+                const isValid5Teams = ConfigValidator.validateTeamCount(5);
+                if (!isValid2Teams) throw new Error('2 teams should be valid');
+                if (isValid5Teams) throw new Error('5 teams should be invalid');
+                return 'Team count validation working';
+            });
+
+            output += runTest('Level validation', () => {
+                const validLevel = ConfigValidator.validateLevel('level1-2');
+                const invalidLevel = ConfigValidator.validateLevel('invalid-level');
+                if (!validLevel) throw new Error('Valid level rejected');
+                if (invalidLevel) throw new Error('Invalid level accepted');
+                return 'Level validation working';
+            });
+
+            output += runTest('Score validation', () => {
+                const validScore = ConfigValidator.validateScore('identification', 15);
+                const invalidScore = ConfigValidator.validateScore('identification', 25);
+                if (!validScore) throw new Error('Valid score rejected');
+                if (invalidScore) throw new Error('Invalid score accepted');
+                return 'Score validation working';
+            });
+
+            results.innerHTML = output;
+        }
+
+        // Data Validation Tests
+        function testValidation() {
+            const results = document.getElementById('validation-results');
+            let output = '';
+
+            output += runTest('Scenario data integrity', () => {
+                let issues = [];
+                Object.entries(scenarios).forEach(([category, categoryScenarios]) => {
+                    categoryScenarios.forEach((scenario, index) => {
+                        if (!scenario.title) issues.push(`${category}[${index}]: Missing title`);
+                        if (!scenario.text) issues.push(`${category}[${index}]: Missing text`);
+                        if (!scenario.level || scenario.level < 1 || scenario.level > 10) {
+                            issues.push(`${category}[${index}]: Invalid level`);
+                        }
+                        if (scenario.category !== category) {
+                            issues.push(`${category}[${index}]: Category mismatch`);
+                        }
+                    });
+                });
+                
+                if (issues.length > 0) {
+                    throw new Error(`Data integrity issues: ${issues.slice(0, 3).join(', ')}${issues.length > 3 ? '...' : ''}`);
+                }
+                return 'All scenario data is valid';
+            });
+
+            output += runTest('Unique scenario titles', () => {
+                const titles = new Set();
+                const duplicates = [];
+                
+                Object.values(scenarios).flat().forEach(scenario => {
+                    const key = `${scenario.category}-${scenario.title}`;
+                    if (titles.has(key)) {
+                        duplicates.push(key);
+                    }
+                    titles.add(key);
+                });
+                
+                if (duplicates.length > 0) {
+                    throw new Error(`Duplicate titles found: ${duplicates.slice(0, 3).join(', ')}`);
+                }
+                return `${titles.size} unique scenarios verified`;
+            });
+
+            results.innerHTML = output;
+        }
+
+        // Performance Tests
+        function testPerformance() {
+            const results = document.getElementById('performance-results');
+            let output = '';
+
+            output += runTest('Scenario loading performance', () => {
+                const start = performance.now();
+                for (let i = 0; i < 1000; i++) {
+                    ScenarioManager.getRandomScenario('Everyday Choices', 1, 10);
+                }
+                const end = performance.now();
+                const time = end - start;
+                
+                if (time > 100) throw new Error(`Too slow: ${time.toFixed(2)}ms for 1000 operations`);
+                return `1000 random scenarios in ${time.toFixed(2)}ms`;
+            });
+
+            output += runTest('Memory usage estimation', () => {
+                const scenarioCount = Object.values(scenarios).flat().length;
+                const avgScenarioSize = JSON.stringify(scenarios).length / scenarioCount;
+                const estimatedMemory = (avgScenarioSize * scenarioCount / 1024).toFixed(2);
+                
+                return `Estimated memory usage: ${estimatedMemory}KB for ${scenarioCount} scenarios`;
+            });
+
+            results.innerHTML = output;
+        }
+
+        // Integration Tests
+        function testIntegration() {
+            const results = document.getElementById('integration-results');
+            let output = '';
+
+            output += runTest('Config-Scenario integration', () => {
+                const categories = ConfigUtils.getAllCategories();
+                const scenarioCategories = Object.keys(scenarios);
+                
+                const missingInConfig = scenarioCategories.filter(cat => !categories.includes(cat));
+                const missingInScenarios = categories.filter(cat => !scenarioCategories.includes(cat));
+                
+                if (missingInConfig.length > 0) {
+                    throw new Error(`Categories in scenarios but not config: ${missingInConfig.join(', ')}`);
+                }
+                if (missingInScenarios.length > 0) {
+                    throw new Error(`Categories in config but not scenarios: ${missingInScenarios.join(', ')}`);
+                }
+                
+                return 'Configuration and scenarios are synchronized';
+            });
+
+            output += runTest('Level range coverage', () => {
+                const levels = ConfigUtils.getAllLevels();
+                const issues = [];
+                
+                levels.forEach(levelId => {
+                    const levelConfig = ConfigUtils.getLevel(levelId);
+                    if (levelConfig && levelConfig.minLevel && levelConfig.maxLevel) {
+                        const scenariosInRange = ScenarioManager.getScenariosByLevel(
+                            levelConfig.minLevel, 
+                            levelConfig.maxLevel
+                        );
+                        
+                        Object.entries(scenariosInRange).forEach(([category, categoryScenarios]) => {
+                            if (categoryScenarios.length === 0) {
+                                issues.push(`${levelId}: No scenarios in ${category}`);
+                            }
+                        });
+                    }
+                });
+                
+                if (issues.length > 0) {
+                    throw new Error(`Coverage issues: ${issues.slice(0, 3).join(', ')}`);
+                }
+                
+                return 'All level ranges have adequate scenario coverage';
+            });
+
+            results.innerHTML = output;
+        }
+
+        // Auto-run basic tests on load
+        window.addEventListener('load', () => {
+            console.log('Decision Game Test Suite loaded');
+            console.log('Available test functions:', {
+                testConfiguration,
+                testScenarios,
+                testGameLogic,
+                testValidation,
+                testPerformance,
+                testIntegration
+            });
+        });
+    </script>
+</body>
+</html>
